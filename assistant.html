@@ -1,0 +1,203 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mon Assistant</title>
+  <style>
+    body {
+      margin: 0;
+      font-family: 'Arial Rounded MT Bold', sans-serif;
+      background: linear-gradient(135deg, #7f00ff, #00bfff);
+      color: #333;
+    }
+    header {
+      text-align: center;
+      padding: 20px;
+      color: white;
+    }
+    h1 {
+      margin: 0;
+      font-size: 26px;
+    }
+    .container {
+      padding: 15px;
+    }
+    .card {
+      background: white;
+      border-radius: 15px;
+      padding: 15px;
+      margin-bottom: 15px;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+    h2 {
+      margin-top: 0;
+      font-size: 20px;
+      color: #444;
+    }
+    input, button {
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      margin: 5px 0;
+      font-size: 14px;
+    }
+    input {
+      width: 70%;
+      border: 1px solid #ccc;
+    }
+    button {
+      background: #00bfff;
+      color: white;
+      cursor: pointer;
+    }
+    button:hover {
+      background: #0099cc;
+    }
+    ul {
+      list-style: none;
+      padding: 0;
+    }
+    li {
+      padding: 8px;
+      margin: 5px 0;
+      background: #f2f2f2;
+      border-radius: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .emoji-btn {
+      background: #ff6f61;
+      border: none;
+      padding: 10px;
+      border-radius: 20px;
+      margin: 3px;
+      cursor: pointer;
+      color: white;
+    }
+    .emoji-btn:hover {
+      background: #e65c4f;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <h1>✨ Mon Assistant ✨</h1>
+    <p>Courses • Sorties • Budget • Idées</p>
+  </header>
+  <div class="container">
+    <div class="card">
+      <h2>🛒 Courses</h2>
+      <input id="itemInput" placeholder="Ajouter un produit..." />
+      <button onclick="addItem()">Ajouter</button>
+      <ul id="list"></ul>
+      <div>
+        <button class="emoji-btn" onclick="quickAdd('🥖 Pain')">🥖 Pain</button>
+        <button class="emoji-btn" onclick="quickAdd('🥛 Lait')">🥛 Lait</button>
+        <button class="emoji-btn" onclick="quickAdd('🍎 Pommes')">🍎 Pommes</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>📅 Sorties</h2>
+      <input id="sortieInput" placeholder="Ex: Ciné vendredi 20h 🎬" />
+      <button onclick="addSortie()">Ajouter</button>
+      <ul id="sorties"></ul>
+    </div>
+
+    <div class="card">
+      <h2>💰 Budget</h2>
+      <input id="depenseInput" type="number" placeholder="Montant (€)" />
+      <button onclick="addDepense()">Ajouter</button>
+      <p>Total: <span id="total">0</span> €</p>
+    </div>
+
+    <div class="card">
+      <h2>📍 Idées rapides</h2>
+      <button class="emoji-btn" onclick="alert('Allons au ciné 🎬')">🎬 Cinéma</button>
+      <button class="emoji-btn" onclick="alert('Soirée resto 🍔')">🍔 Resto</button>
+      <button class="emoji-btn" onclick="alert('Balade au parc 🌳')">🌳 Parc</button>
+    </div>
+  </div>
+
+  <script>
+    let list = JSON.parse(localStorage.getItem("courses")) || [];
+    let sorties = JSON.parse(localStorage.getItem("sorties")) || [];
+    let budget = JSON.parse(localStorage.getItem("budget")) || 0;
+
+    function saveData() {
+      localStorage.setItem("courses", JSON.stringify(list));
+      localStorage.setItem("sorties", JSON.stringify(sorties));
+      localStorage.setItem("budget", budget);
+    }
+
+    function render() {
+      const ul = document.getElementById("list");
+      ul.innerHTML = "";
+      list.forEach((item, i) => {
+        ul.innerHTML += `<li>${item} <button onclick="removeItem(${i})">❌</button></li>`;
+      });
+
+      const ulSorties = document.getElementById("sorties");
+      ulSorties.innerHTML = "";
+      sorties.forEach((s, i) => {
+        ulSorties.innerHTML += `<li>${s} <button onclick="removeSortie(${i})">❌</button></li>`;
+      });
+
+      document.getElementById("total").innerText = budget;
+    }
+
+    function addItem() {
+      const input = document.getElementById("itemInput");
+      if (input.value.trim() !== "") {
+        list.push(input.value);
+        input.value = "";
+        saveData();
+        render();
+      }
+    }
+
+    function quickAdd(item) {
+      list.push(item);
+      saveData();
+      render();
+    }
+
+    function removeItem(i) {
+      list.splice(i, 1);
+      saveData();
+      render();
+    }
+
+    function addSortie() {
+      const input = document.getElementById("sortieInput");
+      if (input.value.trim() !== "") {
+        sorties.push(input.value);
+        input.value = "";
+        saveData();
+        render();
+      }
+    }
+
+    function removeSortie(i) {
+      sorties.splice(i, 1);
+      saveData();
+      render();
+    }
+
+    function addDepense() {
+      const input = document.getElementById("depenseInput");
+      if (input.value.trim() !== "") {
+        budget += parseFloat(input.value);
+        input.value = "";
+        saveData();
+        render();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>
